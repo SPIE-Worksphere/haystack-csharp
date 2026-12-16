@@ -41,7 +41,7 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => Name.GetHashCode();
 
-        public override bool Equals(object other) => other != null && other is HaystackTimeZone timeZone && timeZone.Name.Equals(Name);
+        public override bool Equals(object? other) => other != null && other is HaystackTimeZone timeZone && timeZone.Name.Equals(Name);
 
         private static TimeZoneInfo LocateTimeZoneByName(string name)
         {
@@ -50,7 +50,7 @@ namespace ProjectHaystack
                 throw new ArgumentException("Value must not be empty", nameof(name));
             }
 
-            string nameToSearch = name?.ToUpper().Trim();
+            string nameToSearch = name.ToUpper().Trim();
 
             // For "Rel" timezone, use "GMT"
             if (nameToSearch == "REL")
@@ -58,7 +58,6 @@ namespace ProjectHaystack
                 nameToSearch = "GMT";
             }
 
-            TimeZoneInfo tziFound = null;
             var bestMatch = TZConvert.KnownIanaTimeZoneNames
                 .Where(tzName => tzName.ToUpper().Contains(nameToSearch))
                 .OrderBy(tzName => tzName.Length)
@@ -67,7 +66,7 @@ namespace ProjectHaystack
             {
                 throw new ArgumentException($"Could not find IANA timezone with name {name}", nameof(name));
             }
-            if (!TZConvert.TryGetTimeZoneInfo(bestMatch, out tziFound))
+            if (!TZConvert.TryGetTimeZoneInfo(bestMatch, out var tziFound))
             {
                 throw new ArgumentException($"An exception occurred when trying to convert from IANA to Windows Time Zone for value {tziFound}", nameof(name));
             }

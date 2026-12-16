@@ -16,6 +16,6 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => Value.GetHashCode();
 
-        public override bool Equals(object other) => other != null && other is HaystackDefinition def && Value.Equals(def.Value);
+        public override bool Equals(object? other) => other != null && other is HaystackDefinition def && Value.Equals(def.Value);
     }
 }

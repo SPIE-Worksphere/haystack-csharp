@@ -9,6 +9,6 @@
 
         public override int GetHashCode() { return 0; }
 
-        public override bool Equals(object other) => other != null && other is HaystackMarker;
+        public override bool Equals(object? other) => other != null && other is HaystackMarker;
     }
 }

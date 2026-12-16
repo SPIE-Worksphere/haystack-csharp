@@ -8,61 +8,70 @@ namespace ProjectHaystack
     /// <summary>
     /// Haystack dictionary, consists of name/value pairs.
     /// </summary>
-    public class HaystackDictionary : HaystackValue, IDictionary<string, HaystackValue>
+    public class HaystackDictionary : HaystackValue, IDictionary<string, HaystackValue?>
     {
-        protected readonly Lazy<IDictionary<string, HaystackValue>> _source;
+        protected readonly Lazy<IDictionary<string, HaystackValue?>> _source;
 
         public HaystackDictionary()
-            : this(new Dictionary<string, HaystackValue>())
+            : this(new Dictionary<string, HaystackValue?>())
         {
         }
 
         /// <summary>
         /// Creates an instance of HaystackDictionary with an initial list of values.
+        /// Null values are dropped, as a null in a dictionary means the tag is absent.
         /// </summary>
         /// <param name="values">Values list.</param>
-        public HaystackDictionary(IDictionary<string, HaystackValue> values)
-#if NETSTANDARD2_0 || NETSTANDARD2_1
-            : this(new Lazy<IDictionary<string, HaystackValue>>(() => values.Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value)))
-#else
-            : this(new Lazy<IDictionary<string, HaystackValue>>(new Dictionary<string, HaystackValue>(values.Where(kv => kv.Value != null))))
-#endif
+        public HaystackDictionary(IDictionary<string, HaystackValue?> values)
+            : this(new Lazy<IDictionary<string, HaystackValue?>>(values))
         {
         }
 
-        protected HaystackDictionary(Lazy<IDictionary<string, HaystackValue>> source)
+        protected HaystackDictionary(Lazy<IDictionary<string, HaystackValue?>> source)
         {
             _source = source;
         }
 
         public int Count => Keys.Count;
 
-        public HaystackReference Id => (HaystackReference)_source.Value["id"];
+        public HaystackReference Id => (HaystackReference)(Get("id") ?? throw new HaystackUnknownNameException("id"));
 
-        public ICollection<string> Keys => _source.Value.Keys.Where(key => _source.Value[key] != null).ToArray();
+        public ICollection<string> Keys => _source.Value.Where(kv => kv.Value != null).Select(kv => kv.Key).ToArray();
 
-        public virtual ICollection<HaystackValue> Values => _source.Value.Values;
+        public virtual ICollection<HaystackValue?> Values => _source.Value.Values.OfType<HaystackValue?>().ToArray();
 
         public bool IsReadOnly => false;
 
-        public virtual HaystackValue this[string key] { get => Get(key); set => _source.Value[key] = value; }
+        public virtual HaystackValue? this[string key]
+        {
+            get => Get(key);
+            set
+            {
+                if (value == null)
+                {
+                    _source.Value.Remove(key);
+                }
+                else
+                {
+                    _source.Value[key] = value;
+                }
+            }
+        }
 
         public bool IsEmpty() => Count == 0;
 
         public virtual HaystackValue Get(string name)
         {
-            return ContainsKey(name)
-                ? _source.Value[name] ?? throw new HaystackUnknownNameException(name)
-                : throw new HaystackUnknownNameException(name);
+            return (_source.Value.TryGetValue(name, out var value) ? value : null) ?? throw new HaystackUnknownNameException(name);
         }
 
-        public TValue Get<TValue>(string name)
+        public TValue? Get<TValue>(string name)
             where TValue : HaystackValue
         {
-            return (TValue)Get(name);
+            return (TValue?)Get(name);
         }
 
-        public string Display
+        public string? Display
         {
             get
             {
@@ -80,22 +89,22 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => _source.Value.GetHashCode();
 
-        public override bool Equals(object other)
+        public override bool Equals(object? other)
         {
-#if NETSTANDARD2_0 || NETSTANDARD2_1
-            if (other == null || !(other is HaystackDictionary dict) || _source.Value.Count != dict.Count)
+#if NETSTANDARD2_1
+            if (other == null || !(other is HaystackDictionary dict) || Count != dict.Count)
             {
                 return false;
             }
 #else
-            if (other == null || other is not HaystackDictionary dict || _source.Value.Count != dict.Count)
+            if (other == null || other is not HaystackDictionary dict || Count != dict.Count)
             {
                 return false;
             }
 #endif
             foreach (var key in Keys)
             {
-                if (!dict.ContainsKey(key) || !dict[key].Equals(this[key]))
+                if (!dict.ContainsKey(key) || !(dict[key]?.Equals(this[key]) ?? false))
                 {
                     return false;
                 }
@@ -103,7 +112,7 @@ namespace ProjectHaystack
             return true;
         }
 
-        public virtual void Add(string key, HaystackValue value)
+        public virtual void Add(string key, HaystackValue? value)
         {
             if (value != null)
             {
@@ -111,9 +120,9 @@ namespace ProjectHaystack
             }
         }
 
-#region Convenience methods
+        #region Convenience methods
 
-        public HaystackDictionary AddValue(string key, HaystackValue value)
+        public HaystackDictionary AddValue(string key, HaystackValue? value)
         {
             Add(key, value);
             return this;
@@ -123,7 +132,7 @@ namespace ProjectHaystack
             Add(key, new HaystackString(value));
             return this;
         }
-        public HaystackDictionary AddNumber(string key, double value, string unit = null)
+        public HaystackDictionary AddNumber(string key, double value, string? unit = null)
         {
             Add(key, new HaystackNumber(value, unit));
             return this;
@@ -134,26 +143,50 @@ namespace ProjectHaystack
             return this;
         }
 
-#endregion Convenience methods
+        #endregion Convenience methods
 
-        public bool ContainsKey(string key) => _source.Value.ContainsKey(key) && _source.Value[key] != null;
+        public bool ContainsKey(string key) => _source.Value.TryGetValue(key, out var value) && value != null;
 
         public virtual bool Remove(string key) => _source.Value.Remove(key);
 
-        public bool TryGetValue(string key, out HaystackValue value) => _source.Value.TryGetValue(key, out value);
+        public bool TryGetValue(string key, out HaystackValue value)
+        {
+            if (_source.Value.TryGetValue(key, out var found) && found != null)
+            {
+                value = found;
+                return true;
+            }
+            value = default!;
+            return false;
+        }
 
-        public void Add(KeyValuePair<string, HaystackValue> item) => _source.Value.Add(item);
+        public void Add(KeyValuePair<string, HaystackValue?> item) => _source.Value.Add(item);
 
         public void Clear() => _source.Value.Clear();
 
-        public bool Contains(KeyValuePair<string, HaystackValue> item) => _source.Value.Contains(item);
+        public bool Contains(KeyValuePair<string, HaystackValue?> item) => _source.Value.Contains(item);
 
-        public void CopyTo(KeyValuePair<string, HaystackValue>[] array, int arrayIndex) => _source.Value.CopyTo(array, arrayIndex);
+        public void CopyTo(KeyValuePair<string, HaystackValue?>[] array, int arrayIndex)
+        {
+            foreach (var item in this)
+            {
+                array[arrayIndex++] = item;
+            }
+        }
 
-        public bool Remove(KeyValuePair<string, HaystackValue> item) => _source.Value.Remove(item);
+        public bool Remove(KeyValuePair<string, HaystackValue?> item) => _source.Value.Remove(item);
 
-        public IEnumerator<KeyValuePair<string, HaystackValue>> GetEnumerator() => _source.Value.GetEnumerator();
+        public IEnumerator<KeyValuePair<string, HaystackValue?>> GetEnumerator()
+        {
+            foreach (var item in _source.Value)
+            {
+                if (item.Value != null)
+                {
+                    yield return item;
+                }
+            }
+        }
 
-        IEnumerator IEnumerable.GetEnumerator() => _source.Value.GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

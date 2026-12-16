@@ -21,11 +21,11 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => Value.GetHashCode();
 
-        public override bool Equals(object other) => other != null && other is HaystackTime time && Value.Equals(time.Value);
+        public override bool Equals(object? other) => other != null && other is HaystackTime time && Value.Equals(time.Value);
 
-        public int CompareTo(object obj)
+        public int CompareTo(object? obj)
         {
-#if NETSTANDARD2_0 || NETSTANDARD2_1
+#if NETSTANDARD2_1
             if (obj == null || !(obj is HaystackTime time))
             {
                 return 1;

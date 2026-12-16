@@ -46,7 +46,7 @@ namespace ProjectHaystack.Util
           : this(alphabet, null)
         {
         }
-        private Base64(char[] alphabet, string pad)
+        private Base64(char[] alphabet, string? pad)
         {
             this.base64chars = alphabet;
             this.pad = pad;
@@ -189,7 +189,7 @@ namespace ProjectHaystack.Util
         }
         private char PadChar()
         {
-            return this.pad[0];
+            return pad != null ? pad[0] : throw new InvalidOperationException("This codec has no pad character");
         }
 
         ////////////////////////////////////////////////////////////////
@@ -198,6 +198,6 @@ namespace ProjectHaystack.Util
 
         private readonly char[] base64chars;
         private readonly int[] base64inv = new int[128];
-        private readonly string pad;
+        private readonly string? pad;
     }
 }

@@ -98,6 +98,63 @@ namespace ProjectHaystackTest
             VerifyGridIterator(grid);
         }
 
+        [TestMethod]
+        public void TestEqualsSameInstance()
+        {
+            var grid = BuildGrid("Alpha");
+            Assert.IsTrue(grid.Equals(grid));
+        }
+
+        [TestMethod]
+        public void TestEqualsEqualGrids()
+        {
+            Assert.IsTrue(BuildGrid("Alpha").Equals(BuildGrid("Alpha")));
+        }
+
+        [TestMethod]
+        public void TestEqualsDifferentGrids()
+        {
+            var grid = BuildGrid("Alpha");
+
+            // different cell value
+            Assert.IsFalse(grid.Equals(BuildGrid("Beta")));
+
+            // different row count
+            Assert.IsFalse(grid.Equals(BuildGrid("Alpha").AddRow(new HaystackReference("b"), new HaystackString("Beta"))));
+
+            // different column count
+            Assert.IsFalse(grid.Equals(new HaystackGrid().AddColumn("id")));
+
+            // different meta
+            var withMeta = BuildGrid("Alpha");
+            withMeta.Meta.Add("dis", new HaystackString("Title"));
+            Assert.IsFalse(grid.Equals(withMeta));
+
+            // other types
+            Assert.IsFalse(grid.Equals(null));
+            Assert.IsFalse(grid.Equals(new HaystackString("Alpha")));
+        }
+
+        [TestMethod]
+        public void TestEqualsWithNullCells()
+        {
+            HaystackGrid Build(HaystackValue? second) => new HaystackGrid()
+                .AddColumn("id")
+                .AddColumn("dis")
+                .AddRow(new HaystackReference("a"), second);
+
+            Assert.IsTrue(Build(null).Equals(Build(null)));
+            Assert.IsFalse(Build(null).Equals(Build(new HaystackString("Alpha"))));
+        }
+
+        HaystackGrid BuildGrid(string dis)
+        {
+            return new HaystackGrid()
+                .AddColumn("id")
+                .AddColumn("dis")
+                .AddRow(new HaystackReference("a"), new HaystackString(dis));
+        }
+
         HaystackColumn VerifyCol(HaystackGrid g, int i, string n)
         {
             var col = g.Column(i);

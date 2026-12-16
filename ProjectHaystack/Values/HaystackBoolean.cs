@@ -20,6 +20,6 @@
 
         public override int GetHashCode() => Value.GetHashCode();
 
-        public override bool Equals(object other) => other != null && other is HaystackBoolean boolean && boolean.Value == Value;
+        public override bool Equals(object? other) => other != null && other is HaystackBoolean boolean && boolean.Value == Value;
     }
 }

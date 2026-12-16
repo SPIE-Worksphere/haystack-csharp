@@ -76,7 +76,48 @@ namespace ProjectHaystackTest
             Assert.ThrowsException<InvalidOperationException>(() => row.Remove("y"));
         }
 
-        public static IEnumerable<HaystackRow> BuildRows(ICollection<string> cols, params HaystackValue[][] rows)
+        [TestMethod]
+        public void TestValuesExcludeNullCells()
+        {
+            var row = BuildRows(
+                new[] { "a", "b", "c" },
+                new HaystackValue?[] { new HaystackMarker(), null, new HaystackString("str") })
+                .First();
+
+            Assert.AreEqual(2, row.Count);
+            Assert.AreEqual(2, row.Keys.Count);
+            Assert.AreEqual(row.Keys.Count, row.Values.Count);
+            CollectionAssert.AreEqual(new HaystackValue[] { new HaystackMarker(), new HaystackString("str") }, row.Values.ToArray());
+            Assert.IsFalse(row.TryGetValue("b", out _));
+            Assert.ThrowsException<HaystackUnknownNameException>(() => row["b"]);
+            Assert.ThrowsException<HaystackUnknownNameException>(() => row.Get("b"));
+        }
+
+        [TestMethod]
+        public void TestEqualsWithNullCells()
+        {
+            var cols = new[] { "a", "b" };
+            var row = BuildRows(cols, new HaystackValue?[] { new HaystackMarker(), null }).First();
+
+            Assert.IsTrue(row.Equals(BuildRows(cols, new HaystackValue?[] { new HaystackMarker(), null }).First()));
+            Assert.IsFalse(row.Equals(BuildRows(cols, new HaystackValue?[] { new HaystackMarker(), new HaystackMarker() }).First()));
+            Assert.IsFalse(row.Equals(BuildRows(cols, new HaystackValue?[] { null, new HaystackMarker() }).First()));
+        }
+
+        [TestMethod]
+        public void TestNullValuesArrayThrowsArgumentException()
+        {
+            var grid = new HaystackGrid().AddColumn("a");
+
+#pragma warning disable CS8625
+            var row = new HaystackRow(grid, null);
+#pragma warning restore CS8625
+
+            // The row is built lazily, so the exception surfaces on first access
+            Assert.ThrowsException<ArgumentException>(() => row.Count);
+        }
+
+        public static IEnumerable<HaystackRow> BuildRows(ICollection<string> cols, params HaystackValue?[][] rows)
         {
             var grid = new HaystackGrid();
             foreach (var col in cols)

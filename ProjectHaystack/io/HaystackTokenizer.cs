@@ -12,7 +12,7 @@ namespace ProjectHaystack.io
 
         private int _currentLineNumber = 1;
         private HaystackToken _currentToken = HaystackToken.eof;
-        private object _currentValue;
+        private object? _currentValue;
         private int _currentChar;
 
         private int _peekChar;
@@ -27,18 +27,13 @@ namespace ProjectHaystack.io
             _sourceReader = reader;
         }
 
-        public object Val => _currentValue;
+        public object? Val => _currentValue;
         public int LineNumber => _currentLineNumber;
         public HaystackToken Token => _currentToken;
 
         public void Dispose()
         {
-            if (_sourceReader != null)
-            {
-                var reader = _sourceReader;
-                _sourceReader = null;
-                reader.Dispose();
-            }
+            _sourceReader.Dispose();
         }
 
         public HaystackToken Next()
@@ -148,7 +143,7 @@ namespace ProjectHaystack.io
             if (strDecNumSep.Length == 1)
                 cNumSep = strDecNumSep[0];
             bool bHex = false;
-            if (_currentChar < 0) err("unexpected eof in num");
+            if (_currentChar < 0) throw CreateException("unexpected eof in num");
             if (!(_currentChar < 0 || _peekChar < 0))
             {
                 // hex number (no unit allowed)
@@ -311,7 +306,7 @@ namespace ProjectHaystack.io
             if ((_currentChar < 0 || _peekChar < 0) || ((char)_currentChar != ' ' || !char.IsUpper((char)_peekChar)))
             {
                 if (s[s.Length - 1] == 'Z') s.Append(" UTC");
-                else err("Expecting timezone");
+                else throw CreateException("Expecting timezone");
                 bFlag1 = false;
             }
             if (bFlag1)
@@ -581,7 +576,7 @@ namespace ProjectHaystack.io
             }
             catch (Exception)
             {
-                err("[HaystackTokenizer::number]Invalid Number literal: " + s);
+                throw CreateException("[HaystackTokenizer::number]Invalid Number literal: " + s);
             }
             return HaystackToken.num;
         }
@@ -592,7 +587,7 @@ namespace ProjectHaystack.io
             StringBuilder s = new StringBuilder();
             while (true)
             {
-                if (_currentChar == _endOfFile) err("Unexpected end of str");
+                if (_currentChar == _endOfFile) throw CreateException("Unexpected end of str");
                 if ((char)_currentChar == '"') { consume('"'); break; }
                 if ((char)_currentChar == '\\') { s.Append(escape()); continue; }
                 s.Append((char)_currentChar);
@@ -604,7 +599,7 @@ namespace ProjectHaystack.io
 
         private HaystackToken ReadReference()
         {
-            if (_currentChar < 0) err("Unexpected eof in refh");
+            if (_currentChar < 0) throw CreateException("Unexpected eof in refh");
             consume('@');
             StringBuilder s = new StringBuilder();
             while (true)
@@ -625,7 +620,7 @@ namespace ProjectHaystack.io
 
         private HaystackToken ReadCaretSymbol()
         {
-            if (_currentChar < 0) err("Unexpected eof in refh");
+            if (_currentChar < 0) throw CreateException("Unexpected eof in refh");
             consume('^');
             StringBuilder s = new StringBuilder();
             while (true)
@@ -646,19 +641,19 @@ namespace ProjectHaystack.io
 
         private HaystackToken ReadUri()
         {
-            if (_currentChar < 0) err("Unexpected end of uri");
+            if (_currentChar < 0) throw CreateException("Unexpected end of uri");
             consume('`');
             StringBuilder s = new StringBuilder();
             while (true)
             {
                 if ((_currentChar < (int)char.MinValue) || (_currentChar > (int)char.MaxValue))
-                    err("Unexpected character in uri at a value of " + _currentChar.ToString());
+                    throw CreateException("Unexpected character in uri at a value of " + _currentChar.ToString());
                 if ((char)_currentChar == '`')
                 {
                     consume('`');
                     break;
                 }
-                if (_currentChar == _endOfFile || (char)_currentChar == '\n') err("Unexpected end of uri");
+                if (_currentChar == _endOfFile || (char)_currentChar == '\n') throw CreateException("Unexpected end of uri");
                 if ((char)_currentChar == '\\')
                 {
                     switch ((char)_peekChar)
@@ -696,7 +691,7 @@ namespace ProjectHaystack.io
 
         private char escape()
         {
-            if (_currentChar < 0) err("unexpected eof in escape");
+            if (_currentChar < 0) throw CreateException("unexpected eof in escape");
             consume('\\');
             switch ((char)_currentChar)
             {
@@ -739,8 +734,7 @@ namespace ProjectHaystack.io
                     throw new Exception("Invalid unicode escape: " + esc.ToString() + ", general exception: " + genexcp.Message);
                 }
             }
-            err("Invalid escape sequence: " + (char)_currentChar);
-            return (char)0x00; // this code will never execute because err throws an exception
+            throw CreateException("Invalid escape sequence: " + (char)_currentChar);
         }
 
         private HaystackToken symbol()
@@ -789,8 +783,7 @@ namespace ProjectHaystack.io
                     return HaystackToken.slash;
             }
             if (_currentChar == _endOfFile) return HaystackToken.eof;
-            err("Unexpected symbol: '" + (char)c + "' (0x" + c.ToString("x2") + ")");
-            return null; // this code will never execute because err throws an exception
+            throw CreateException("Unexpected symbol: '" + (char)c + "' (0x" + c.ToString("x2") + ")");
         }
 
         //////////////////////////////////////////////////////////////////////////
@@ -824,8 +817,7 @@ namespace ProjectHaystack.io
                 if ((char)_currentChar == '\n') ++_currentLineNumber;
                 if (_currentChar == _endOfFile)
                 {
-                    err("Multi-line comment not closed");
-                    bExit = true; // This will never execute because err throws an exception
+                    throw CreateException("Multi-line comment not closed");
                 }
                 else
                     consume();
@@ -836,9 +828,9 @@ namespace ProjectHaystack.io
         // Error Handling
         //////////////////////////////////////////////////////////////////////////
 
-        private void err(string msg)
+        private Exception CreateException(string msg)
         {
-            throw new FormatException(msg + " [line " + _currentLineNumber + "]");
+            return new FormatException(msg + " [line " + _currentLineNumber + "]");
         }
 
         //////////////////////////////////////////////////////////////////////////
@@ -847,7 +839,7 @@ namespace ProjectHaystack.io
 
         private void consume(int expected)
         {
-            if (_currentChar != expected) err("Expected " + (char)expected);
+            if (_currentChar != expected) throw CreateException("Expected " + (char)expected);
             consume();
         }
         /// <summary>

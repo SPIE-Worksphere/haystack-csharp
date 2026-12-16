@@ -45,9 +45,9 @@ namespace ProjectHaystack.io
 
         public IEnumerable<HaystackDictionary> ReadEntities()
         {
-            var entity = new Dictionary<string, HaystackValue>();
+            var entity = new Dictionary<string, HaystackValue?>();
 
-            string line = _trioReader.ReadLine();
+            string? line = _trioReader.ReadLine();
             while (line != null)
             {
                 line = line.Trim();
@@ -64,7 +64,7 @@ namespace ProjectHaystack.io
                     if (entity.Count > 0)
                     {
                         yield return new HaystackDictionary(entity);
-                        entity = new Dictionary<string, HaystackValue>();
+                        entity = new Dictionary<string, HaystackValue?>();
                     }
                     // Move to the next line and continue.
                     line = _trioReader.ReadLine();

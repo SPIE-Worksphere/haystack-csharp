@@ -5,7 +5,7 @@ namespace ProjectHaystack
 {
     public class HaystackReference : HaystackValue
     {
-        public HaystackReference(string value, string dis = null)
+        public HaystackReference(string? value, string? dis = null)
         {
             Value = value == null || HaystackValidator.IsReferenceId(value)
                 ? value
@@ -15,12 +15,12 @@ namespace ProjectHaystack
 
         public static HaystackReference nullRef = new HaystackReference(null, null);
 
-        public string Value { get; }
-        public string Display { get; }
+        public string? Value { get; }
+        public string? Display { get; }
         public string Code => "@" + Value;
 
-        public override int GetHashCode() => Value.GetHashCode();
+        public override int GetHashCode() => Value?.GetHashCode() ?? 0;
 
-        public override bool Equals(object other) => other != null && other is HaystackReference reference && (reference.Value?.Equals(Value) ?? false);
+        public override bool Equals(object? other) => other != null && other is HaystackReference reference && (reference.Value?.Equals(Value) ?? false);
     }
 }

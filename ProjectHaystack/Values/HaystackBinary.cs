@@ -19,6 +19,6 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => Mime.GetHashCode();
 
-        public override bool Equals(object other) => other != null && other is HaystackBinary bin && Mime.Equals(bin.Mime);
+        public override bool Equals(object? other) => other != null && other is HaystackBinary bin && Mime.Equals(bin.Mime);
     }
 }
