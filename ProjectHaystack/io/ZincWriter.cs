@@ -21,7 +21,7 @@ namespace ProjectHaystack.io
             _targetWriter = targetWriter;
         }
 
-        public static string ToZinc(HaystackValue val)
+        public static string ToZinc(HaystackValue? val)
         {
             using (var stream = new MemoryStream())
             using (var streamWriter = new StreamWriter(stream))
@@ -34,7 +34,7 @@ namespace ProjectHaystack.io
             }
         }
 
-        public ZincWriter WriteValue(HaystackValue value)
+        public ZincWriter WriteValue(HaystackValue? value)
         {
             if (value == null)
             {
@@ -301,7 +301,7 @@ namespace ProjectHaystack.io
                 {
                     if (!bFirst) WriteValue(' ');
                     WriteValue(name);
-#if NETSTANDARD2_0 || NETSTANDARD2_1
+#if NETSTANDARD2_1
                     if (!(value is HaystackMarker))
                     {
                         WriteValue(':').WriteValue(value);
@@ -380,12 +380,7 @@ namespace ProjectHaystack.io
 
         public void Dispose()
         {
-            if (_targetWriter != null)
-            {
-                var writer = _targetWriter;
-                _targetWriter = null;
-                writer.Dispose();
-            }
+            _targetWriter.Dispose();
         }
     }
 }

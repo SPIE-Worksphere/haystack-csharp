@@ -23,9 +23,9 @@ namespace ProjectHaystack.Auth
         private readonly string _username;
         private readonly string _password;
 
-        private string _cnonce;
-        private string _bare;
-        private IDictionary<string, string> _lastMessage;
+        private string _cnonce = string.Empty;
+        private string _bare = string.Empty;
+        private IDictionary<string, string> _lastMessage = new Dictionary<string, string>();
 
         public ScramAuthenticator(string username, string password)
         {
@@ -57,7 +57,7 @@ namespace ProjectHaystack.Auth
                 "username=" + Convert.ToBase64String(Encoding.UTF8.GetBytes(_username)).Trim('='));
             using (var response = await client.SendAsync(message))
             {
-                string auth = null;
+                string auth;
                 try
                 {
                     auth = response.Headers.GetValues(_wwwAuthenticateHeader).First();
@@ -84,7 +84,7 @@ namespace ProjectHaystack.Auth
                }));
             using (var response = await client.SendAsync(message))
             {
-                string auth = null;
+                string auth;
                 try
                 {
                     auth = response.Headers.GetValues(_wwwAuthenticateHeader).First();
@@ -127,7 +127,7 @@ namespace ProjectHaystack.Auth
                    ["handshakeToken"] = _lastMessage["handshakeToken"],
                }));
             var response = await client.SendAsync(message);
-            string auth = null;
+            string auth;
             try
             {
                 auth = response.Headers.GetValues("Authentication-Info").First();

@@ -23,7 +23,7 @@ namespace ProjectHaystack
             _columnsByName = new Dictionary<string, HaystackColumn>();
         }
 
-        public HaystackGrid(List<HaystackColumn> columns, List<HaystackValue[]> rowData, HaystackDictionary meta = null)
+        public HaystackGrid(List<HaystackColumn> columns, List<HaystackValue?[]> rowData, HaystackDictionary? meta = null)
         {
             var duplicates = columns
                 .GroupBy(col => col.Name)
@@ -42,7 +42,7 @@ namespace ProjectHaystack
             Meta = meta ?? new HaystackDictionary();
         }
 
-        public HaystackGrid(HaystackDictionary[] rows, HaystackDictionary meta = null)
+        public HaystackGrid(HaystackDictionary[] rows, HaystackDictionary? meta = null)
         {
             var columnNames = rows
                 .SelectMany(row => row.Keys)
@@ -60,9 +60,10 @@ namespace ProjectHaystack
             Meta = meta ?? new HaystackDictionary();
         }
 
-        public HaystackGrid(HaystackHistoryItem[] historyItems, HaystackDictionary meta = null)
+        public HaystackGrid(HaystackHistoryItem[] historyItems, HaystackDictionary? meta = null)
         {
             _columns = new[] { new HaystackColumn(0, "ts"), new HaystackColumn(1, "val") }.ToList();
+            _columnsByName = _columns.ToDictionary(col => col.Name);
             _rows = historyItems.Select(item => new HaystackRow(this, item.TimeStamp, item.Value)).ToList();
             Meta = meta ?? new HaystackDictionary();
         }
@@ -96,7 +97,7 @@ namespace ProjectHaystack
             return this;
         }
 
-        public HaystackGrid AddColumn(string name, Action<HaystackColumn> configure = null)
+        public HaystackGrid AddColumn(string name, Action<HaystackColumn>? configure = null)
         {
             if (_columnsByName.ContainsKey(name))
             {
@@ -128,7 +129,7 @@ namespace ProjectHaystack
             });
         }
 
-        public HaystackGrid AddRow(params HaystackValue[] values)
+        public HaystackGrid AddRow(params HaystackValue?[] values)
         {
             _rows.Add(new HaystackRow(this, values));
             return this;
@@ -136,9 +137,9 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => Columns.Aggregate(0, (x, col) => x ^ col.GetHashCode());
 
-        public override bool Equals(object other)
+        public override bool Equals(object? other)
         {
-#if NETSTANDARD2_0 || NETSTANDARD2_1
+#if NETSTANDARD2_1
             if (other == null || !(other is HaystackGrid grid))
             {
                 return false;
@@ -149,7 +150,7 @@ namespace ProjectHaystack
                 return false;
             }
 #endif
-            if (other.Equals(this))
+            if (ReferenceEquals(this, grid))
             {
                 return true;
             }
@@ -183,7 +184,7 @@ namespace ProjectHaystack
         {
             List<HaystackColumn> col = new List<HaystackColumn>();
             col.Add(new HaystackColumn(0, "empty", new HaystackDictionary()));
-            return new HaystackGrid(col, new List<HaystackValue[]>());
+            return new HaystackGrid(col, new List<HaystackValue?[]>());
         }
     }
 }

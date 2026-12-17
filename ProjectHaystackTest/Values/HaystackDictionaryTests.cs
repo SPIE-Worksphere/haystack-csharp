@@ -81,6 +81,12 @@ namespace ProjectHaystackTest
             Assert.IsTrue(a.Equals(new HaystackDictionary().AddValue("x", null)));
             Assert.IsTrue(a.Equals(new HaystackDictionary().AddValue("foo", null).AddValue("bar", null)));
             Assert.IsTrue(a.Equals(new HaystackDictionary()));
+
+            // Null values are absent tags, so they do not count towards equality
+            a = new HaystackDictionary().AddMarker("x").AddValue("y", null);
+            Assert.IsTrue(a.Equals(new HaystackDictionary().AddMarker("x")));
+            Assert.IsTrue(new HaystackDictionary().AddMarker("x").Equals(a));
+            Assert.IsFalse(a.Equals(new HaystackDictionary().AddMarker("x").AddMarker("y")));
         }
 
         [TestMethod]
@@ -118,6 +124,26 @@ namespace ProjectHaystackTest
             Assert.AreEqual(new HaystackMarker(), dict["x"]);
             Assert.AreEqual(new HaystackMarker(), dict["y"]);
             Assert.AreEqual(new HaystackString("z"), dict["z"]);
+        }
+
+        [TestMethod]
+        public void TestIndexerNullRemovesKey()
+        {
+            var dict = new HaystackDictionary().AddMarker("x").AddString("y", "str");
+
+            // The setter parameter is non-null on purpose, null is the way to remove a tag
+#pragma warning disable CS8625
+            dict["x"] = null;
+            dict["missing"] = null;
+#pragma warning restore CS8625
+
+            Assert.IsFalse(dict.ContainsKey("x"));
+            Assert.IsFalse(dict.TryGetValue("x", out _));
+            Assert.IsFalse(dict.ContainsKey("missing"));
+            Assert.AreEqual(1, dict.Count);
+            CollectionAssert.AreEqual(new[] { "y" }, dict.Keys.ToArray());
+            Assert.AreEqual(1, dict.Values.Count);
+            Assert.AreEqual(new HaystackString("str"), dict["y"]);
         }
 
         [TestMethod]

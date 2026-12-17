@@ -3,7 +3,7 @@
 namespace ProjectHaystack
 {
     /// <summary>
-    /// Exception thrown when a grid is returned with the err marker tag
+    /// Exception thrown when a grid is returned with the CreateException marker tag
     /// indicating a server side error.
     /// </summary>
     public class HaystackException : Exception
@@ -16,16 +16,16 @@ namespace ProjectHaystack
             Grid = grid;
         }
 
-        public string ReadMessage => ReadStringOrNull(Grid, "dis");
+        public string? ReadMessage => ReadStringOrNull(Grid, "dis");
 
         /// <summary>
         /// Read server side stack trace.
         /// </summary>
         /// <returns>Stack trace or null.</returns>
-        public string ReadTrace() => ReadStringOrNull(Grid, "errTrace");
+        public string? ReadTrace() => ReadStringOrNull(Grid, "errTrace");
 
 
-        private static string ReadStringOrNull(HaystackGrid grid, string tagName)
+        private static string? ReadStringOrNull(HaystackGrid grid, string tagName)
         {
             if (!grid.Meta.ContainsKey(tagName))
             {

@@ -34,7 +34,7 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => Value.GetHashCode() ^ TimeZone.GetHashCode();
 
-        public override bool Equals(object other)
+        public override bool Equals(object? other)
         {
             return other != null
                 && other is HaystackDateTime dateTime

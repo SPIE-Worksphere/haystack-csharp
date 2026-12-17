@@ -13,12 +13,12 @@ namespace ProjectHaystack.io
     {
         private HaystackTokenizer _tokenizer;
 
-        private HaystackToken _currentToken;
-        private object _currentValue;
+        private HaystackToken _currentToken = HaystackToken.eof;
+        private object? _currentValue;
         private int _currentLineNumber;
 
-        private HaystackToken _peekToken;
-        private object _peekValue;
+        private HaystackToken _peekToken = HaystackToken.eof;
+        private object? _peekValue;
         private int _peekLineNumber;
 
         private int _version;
@@ -34,13 +34,13 @@ namespace ProjectHaystack.io
         {
         }
 
-        public static TValue ReadValue<TValue>(string zinc)
+        public static TValue? ReadValue<TValue>(string zinc)
             where TValue : HaystackValue
         {
             return new ZincReader(zinc).ReadValue<TValue>();
         }
 
-        public static HaystackValue ReadValue(string zinc)
+        public static HaystackValue? ReadValue(string zinc)
         {
             return new ZincReader(zinc).ReadValue<HaystackValue>();
         }
@@ -60,9 +60,9 @@ namespace ProjectHaystack.io
         /// <summary>
         /// Read a single value.
         /// </summary>
-        public HaystackValue ReadValue()
+        public HaystackValue? ReadValue()
         {
-            HaystackValue val = null;
+            HaystackValue? val = null;
             bool bValisVer = false;
             if (_currentValue is string)
             {
@@ -94,10 +94,10 @@ namespace ProjectHaystack.io
         /// <summary>
         /// Read a single value.
         /// </summary>
-        public TValue ReadValue<TValue>()
+        public TValue? ReadValue<TValue>()
             where TValue : HaystackValue
         {
-            return (TValue)ReadValue();
+            return (TValue?)ReadValue();
         }
 
         /// <summary>
@@ -125,7 +125,7 @@ namespace ProjectHaystack.io
                     throw GetException("Invalid dict tag name: " + id);
 
                 // tag value
-                HaystackValue val = HaystackMarker.Instance;
+                HaystackValue? val = HaystackMarker.Instance;
                 if (_currentToken == HaystackToken.colon)
                 {
                     Consume(HaystackToken.colon);
@@ -141,12 +141,12 @@ namespace ProjectHaystack.io
         // Utils
         //////////////////////////////////////////////////////////////////////////
 
-        private HaystackValue ParseValue()
+        private HaystackValue? ParseValue()
         {
             // if it's an id
             if (_currentToken == HaystackToken.id)
             {
-                string id = (string)_currentValue;
+                string id = CurrentValue<string>();
                 Consume(HaystackToken.id);
 
                 // check for coord or xstr
@@ -237,18 +237,20 @@ namespace ProjectHaystack.io
 
         private HaystackValue ParseLiteral()
         {
-            object val = _currentValue;
-            if (_currentToken == HaystackToken.@ref && _peekToken == HaystackToken.str)
+            object? val = _currentValue;
+            if (_currentToken == HaystackToken.@ref && _peekToken == HaystackToken.str
+                && val is HaystackReference reference && _peekValue is HaystackString display)
             {
-                val = new HaystackReference(((HaystackReference)val).Value, ((HaystackString)_peekValue).Value);
+                val = new HaystackReference(reference.Value, display.Value);
                 Consume(HaystackToken.@ref);
             }
             if (val is HaystackCaretSymbol symbolValue && HaystackValidator.IsTagName(symbolValue.Value))
             {
                 val = new HaystackDefinition(symbolValue.Code);
             }
+            var literal = val as HaystackValue ?? throw GetException("Unexpected literal: " + curToStr());
             Consume();
-            return (HaystackValue)val;
+            return literal;
         }
 
         private HaystackList ParseList()
@@ -257,8 +259,11 @@ namespace ProjectHaystack.io
             Consume(HaystackToken.lbracket);
             while (_currentToken != HaystackToken.rbracket && _currentToken != HaystackToken.eof)
             {
-                HaystackValue val = ParseValue();
-                arr.Add(val);
+                // A list cannot hold null, so an N item is skipped
+                if (ParseValue() is HaystackValue val)
+                {
+                    arr.Add(val);
+                }
                 if (_currentToken != HaystackToken.comma)
                     break;
                 Consume(HaystackToken.comma);
@@ -298,7 +303,10 @@ namespace ProjectHaystack.io
                 var dict = ReadDictionary();
                 foreach (var kv in dict)
                 {
-                    grid.AddMeta(kv.Key, kv.Value);
+                    if (kv.Value != null)
+                    {
+                        grid.AddMeta(kv.Key, kv.Value);
+                    }
                 }
             }
             Consume(HaystackToken.nl);
@@ -329,7 +337,7 @@ namespace ProjectHaystack.io
                 if (nested && _currentToken == HaystackToken.gt2) break;
 
                 // read cells
-                HaystackValue[] cells = new HaystackValue[numCols];
+                HaystackValue?[] cells = new HaystackValue?[numCols];
                 for (int i = 0; i < numCols; ++i)
                 {
                     if (_currentToken == HaystackToken.comma || _currentToken == HaystackToken.nl || _currentToken == HaystackToken.eof)
@@ -361,7 +369,7 @@ namespace ProjectHaystack.io
         private string ConsumeTagName()
         {
             Verify(HaystackToken.id);
-            string id = (string)_currentValue;
+            string id = CurrentValue<string>();
             if (id.Length == 0 || !char.IsLower(id[0]))
                 throw GetException("Invalid dict tag name: " + id);
             Consume(HaystackToken.id);
@@ -371,7 +379,7 @@ namespace ProjectHaystack.io
         private HaystackNumber ConsumeNum()
         {
             Verify(HaystackToken.num);
-            HaystackNumber num = (HaystackNumber)_currentValue;
+            HaystackNumber num = CurrentValue<HaystackNumber>();
             Consume(HaystackToken.num);
             return num;
         }
@@ -379,9 +387,18 @@ namespace ProjectHaystack.io
         private string ConsumeStr()
         {
             Verify(HaystackToken.str);
-            var val = ((HaystackString)_currentValue).Value;
+            var val = CurrentValue<HaystackString>().Value;
             Consume(HaystackToken.str);
             return val;
+        }
+
+        /// <summary>
+        /// Gets the value of the current token, which the callers have verified to be of the given type.
+        /// </summary>
+        private TValue CurrentValue<TValue>()
+            where TValue : class
+        {
+            return _currentValue as TValue ?? throw GetException("Unexpected token value: " + curToStr());
         }
 
         private void Verify(HaystackToken expected)
@@ -413,7 +430,7 @@ namespace ProjectHaystack.io
 
         private void Consume() => Consume(null);
 
-        private void Consume(HaystackToken expected)
+        private void Consume(HaystackToken? expected)
         {
             if (expected != null)
             {
@@ -431,7 +448,7 @@ namespace ProjectHaystack.io
 
         private Exception GetException(string msg) => GetException(msg, null);
 
-        private Exception GetException(string msg, Exception e)
+        private Exception GetException(string msg, Exception? e)
         {
             return e != null
                 ? new Exception(msg + " [line " + _currentLineNumber + "]", e)

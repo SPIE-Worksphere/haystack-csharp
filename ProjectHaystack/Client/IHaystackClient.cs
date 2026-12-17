@@ -266,7 +266,7 @@ namespace ProjectHaystack.Client
         /// <param name="id">Record ID.</param>
         /// <param name="items">Time-series data.</param>
         /// <param name="metaData">Optional metadata to include.</param>
-        Task<HaystackGrid> HisWriteAsync(HaystackReference id, HaystackHistoryItem[] items, HaystackDictionary metaData = null);
+        Task<HaystackGrid> HisWriteAsync(HaystackReference id, HaystackHistoryItem[] items, HaystackDictionary? metaData = null);
 
         /// <summary>
         /// Write a set of history time-series data to a given point record.
@@ -277,7 +277,7 @@ namespace ProjectHaystack.Client
         /// <param name="items">Time-series data.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <param name="metaData">Optional metadata to include.</param>
-        Task<HaystackGrid> HisWriteAsync(HaystackReference id, HaystackHistoryItem[] items, CancellationToken cancellationToken, HaystackDictionary metaData = null);
+        Task<HaystackGrid> HisWriteAsync(HaystackReference id, HaystackHistoryItem[] items, CancellationToken cancellationToken, HaystackDictionary? metaData = null);
 
         #endregion History
 
@@ -293,7 +293,7 @@ namespace ProjectHaystack.Client
         /// <param name="val">Value to write or null to auto the level.</param>
         /// <param name="dur">Number with duration unit if setting level 8.</param>
         /// <returns>Result grid.</returns>
-        Task<HaystackGrid> PointWriteAsync(HaystackReference id, int level, string who, HaystackValue val, HaystackNumber dur);
+        Task<HaystackGrid> PointWriteAsync(HaystackReference id, int level, string who, HaystackValue? val, HaystackNumber? dur);
 
         /// <summary>
         /// Write to a given level of a writable point, and return the current status
@@ -306,7 +306,7 @@ namespace ProjectHaystack.Client
         /// <param name="dur">Number with duration unit if setting level 8.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>Result grid.</returns>
-        Task<HaystackGrid> PointWriteAsync(HaystackReference id, int level, string who, HaystackValue val, HaystackNumber dur, CancellationToken cancellationToken);
+        Task<HaystackGrid> PointWriteAsync(HaystackReference id, int level, string who, HaystackValue? val, HaystackNumber? dur, CancellationToken cancellationToken);
 
         /// <summary>
         /// Return the current status of a point's priority array.
@@ -343,7 +343,7 @@ namespace ProjectHaystack.Client
         /// <param name="op">Operation to execute.</param>
         /// <param name="req">Request content.</param>
         /// <returns>Grid of results.</returns>
-        Task<HaystackGrid> CallAsync(string op, HaystackGrid req);
+        Task<HaystackGrid> CallAsync(string op, HaystackGrid? req);
 
         /// <summary>
         /// Call the given operation and throw server-side exceptions.
@@ -352,7 +352,7 @@ namespace ProjectHaystack.Client
         /// <param name="req">Request content.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>Grid of results.</returns>
-        Task<HaystackGrid> CallAsync(string op, HaystackGrid req, CancellationToken cancellationToken);
+        Task<HaystackGrid> CallAsync(string op, HaystackGrid? req, CancellationToken cancellationToken);
 
         #endregion Core calls
     }

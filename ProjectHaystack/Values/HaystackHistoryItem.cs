@@ -9,10 +9,10 @@ namespace ProjectHaystack
     /// </summary>
     public class HaystackHistoryItem : HaystackValue
     {
-        public HaystackHistoryItem(HaystackDateTime timeStamp, HaystackValue Value)
+        public HaystackHistoryItem(HaystackDateTime timeStamp, HaystackValue? value)
         {
             TimeStamp = timeStamp ?? throw new ArgumentNullException(nameof(timeStamp));
-            this.Value = Value ?? throw new ArgumentNullException(nameof(Value));
+            Value = value;
         }
 
         public HaystackHistoryItem(HaystackDictionary dictionary)
@@ -22,13 +22,13 @@ namespace ProjectHaystack
                 throw new ArgumentNullException(nameof(dictionary));
             }
 
-            TimeStamp = (HaystackDateTime)dictionary["ts"];
+            TimeStamp = (HaystackDateTime)(dictionary["ts"] ?? throw new HaystackUnknownNameException("ts"));
             Value = dictionary.ContainsKey("val") ? dictionary["val"] : null;
         }
 
         public HaystackDateTime TimeStamp { get; }
 
-        public HaystackValue Value { get; }
+        public HaystackValue? Value { get; }
 
         /// <summary>
         /// Read a grid of "ts" and "val" data.
@@ -45,12 +45,12 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => TimeStamp.GetHashCode();
 
-        public override bool Equals(object other)
+        public override bool Equals(object? other)
         {
             return other != null
                 && other is HaystackHistoryItem historyItem
                 && historyItem.TimeStamp.Equals(TimeStamp)
-                && historyItem.Value.Equals(Value);
+                && Equals(historyItem.Value, Value);
         }
     }
 }

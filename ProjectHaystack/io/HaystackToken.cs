@@ -53,7 +53,7 @@
             Literal = literal;
         }
 
-        public override bool Equals(object o)
+        public override bool Equals(object? o)
         {
             if (this == o) return true; // reference check
             if (o == null || (!(o is HaystackToken))) return false; // null and type check

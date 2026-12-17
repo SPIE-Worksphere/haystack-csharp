@@ -500,7 +500,7 @@ namespace ProjectHaystack.Client
         /// <param name="id">Record ID.</param>
         /// <param name="items">Time-series data.</param>
         /// <param name="metaData">Optional metadata to include.</param>
-        public Task<HaystackGrid> HisWriteAsync(HaystackReference id, HaystackHistoryItem[] items, HaystackDictionary metaData = null)
+        public Task<HaystackGrid> HisWriteAsync(HaystackReference id, HaystackHistoryItem[] items, HaystackDictionary? metaData = null)
             => HisWriteAsync(id, items, CancellationToken.None, metaData);
 
         /// <summary>
@@ -512,7 +512,7 @@ namespace ProjectHaystack.Client
         /// <param name="items">Time-series data.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <param name="metaData">Optional metadata to include.</param>
-        public Task<HaystackGrid> HisWriteAsync(HaystackReference id, HaystackHistoryItem[] items, CancellationToken cancellationToken, HaystackDictionary metaData = null)
+        public Task<HaystackGrid> HisWriteAsync(HaystackReference id, HaystackHistoryItem[] items, CancellationToken cancellationToken, HaystackDictionary? metaData = null)
         {
             var meta = metaData ?? new HaystackDictionary();
             meta.Add("id", id);
@@ -534,7 +534,7 @@ namespace ProjectHaystack.Client
         /// <param name="val">Value to write or null to auto the level.</param>
         /// <param name="dur">Number with duration unit if setting level 8.</param>
         /// <returns>Result grid.</returns>
-        public Task<HaystackGrid> PointWriteAsync(HaystackReference id, int level, string who, HaystackValue val, HaystackNumber dur)
+        public Task<HaystackGrid> PointWriteAsync(HaystackReference id, int level, string who, HaystackValue? val, HaystackNumber? dur)
             => PointWriteAsync(id, level, who, val, dur, CancellationToken.None);
 
         /// <summary>
@@ -548,7 +548,7 @@ namespace ProjectHaystack.Client
         /// <param name="dur">Number with duration unit if setting level 8.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>Result grid.</returns>
-        public Task<HaystackGrid> PointWriteAsync(HaystackReference id, int level, string who, HaystackValue val, HaystackNumber dur, CancellationToken cancellationToken)
+        public Task<HaystackGrid> PointWriteAsync(HaystackReference id, int level, string who, HaystackValue? val, HaystackNumber? dur, CancellationToken cancellationToken)
         {
             var req = new HaystackGrid()
                 .AddColumn("id")
@@ -601,7 +601,7 @@ namespace ProjectHaystack.Client
         /// <param name="op">Operation to execute.</param>
         /// <param name="req">Request content.</param>
         /// <returns>Grid of results.</returns>
-        public async Task<HaystackGrid> CallAsync(string op, HaystackGrid req = null)
+        public async Task<HaystackGrid> CallAsync(string op, HaystackGrid? req = null)
             => await CallAsync(op, req, CancellationToken.None);
 
         /// <summary>
@@ -611,7 +611,7 @@ namespace ProjectHaystack.Client
         /// <param name="req">Request content.</param>
         /// <param name="cancellationToken">The cancellation token.</param>
         /// <returns>Grid of results.</returns>
-        public async Task<HaystackGrid> CallAsync(string op, HaystackGrid req, CancellationToken cancellationToken)
+        public async Task<HaystackGrid> CallAsync(string op, HaystackGrid? req, CancellationToken cancellationToken)
         {
             HaystackGrid res;
             if (req == null || req.IsEmpty())
@@ -641,7 +641,8 @@ namespace ProjectHaystack.Client
         {
             string reqStr = ZincWriter.ToZinc(req);
             string resStr = await PostStringAsync(op, reqStr, cancellationToken, "text/zinc");
-            return new ZincReader(resStr).ReadValue<HaystackGrid>();
+            return new ZincReader(resStr).ReadValue<HaystackGrid>()
+                ?? throw new InvalidOperationException($"Response of operation {op} did not contain a grid");
         }
 
 
@@ -655,7 +656,8 @@ namespace ProjectHaystack.Client
         private async Task<HaystackGrid> GetAsync(string op, Dictionary<string, string> @params, CancellationToken cancellationToken)
         {
             string resStr = await GetStringAsync(op, @params, cancellationToken);
-            return new ZincReader(resStr).ReadValue<HaystackGrid>();
+            return new ZincReader(resStr).ReadValue<HaystackGrid>()
+                ?? throw new InvalidOperationException($"Response of operation {op} did not contain a grid");
         }
 
         /// <summary>

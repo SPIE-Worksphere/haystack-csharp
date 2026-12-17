@@ -29,7 +29,7 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => _list.GetHashCode();
 
-        public override bool Equals(object other)
+        public override bool Equals(object? other)
         {
             return other != null
                 && other is HaystackList list

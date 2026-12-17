@@ -23,7 +23,7 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => Latitude.GetHashCode() ^ Longitude.GetHashCode();
 
-        public override bool Equals(object other)
+        public override bool Equals(object? other)
         {
             return other != null
                 && other is HaystackCoordinate coordinate

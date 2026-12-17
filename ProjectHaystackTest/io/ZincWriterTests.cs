@@ -102,6 +102,49 @@ namespace ProjectHaystackTest.io
         }
 
         [TestMethod]
+        public void GridRoundTrip_NullCells()
+        {
+            // An empty cell and an explicit N both read as a null cell
+            var grid = new ZincReader("ver:\"3.0\"\nval,other\n\"value\",\n\"x\",N\n\"y\",10").ReadValue<HaystackGrid>();
+            Assert.IsNotNull(grid);
+            Assert.AreEqual(3, grid.RowCount);
+
+            var nullRows = new[] { grid.Row(0), grid.Row(1) };
+            foreach (var row in nullRows)
+            {
+                Assert.Throws<HaystackUnknownNameException>(() => row["other"]);
+                Assert.Throws<HaystackUnknownNameException>(() => row.Get("other"));
+                Assert.IsFalse(row.ContainsKey("other"));
+                Assert.AreEqual(1, row.Count);
+                Assert.AreEqual(1, row.Values.Count);
+                CollectionAssert.AreEqual(new[] { "val" }, row.Keys.ToArray());
+            }
+
+            var fullRow = grid.Row(2);
+            Assert.AreEqual(2, fullRow.Count);
+            Assert.AreEqual(2, fullRow.Values.Count);
+            Assert.AreEqual(new HaystackNumber(10), fullRow["other"]);
+
+            // Null cells are written as N
+            var written = ZincWriter.ToZinc(grid);
+            Assert.AreEqual("ver:\"3.0\"\nval,other\n\"value\",N\n\"x\",N\n\"y\",10", written.Trim());
+        }
+
+        [TestMethod]
+        public void ReadList_SkipsNullItems()
+        {
+            var list = ZincReader.ReadValue<HaystackList>("[1,N,2]");
+            Assert.IsNotNull(list);
+            Assert.AreEqual(2, list.Count);
+            Assert.AreEqual(new HaystackNumber(1), list[0]);
+            Assert.AreEqual(new HaystackNumber(2), list[1]);
+
+            var onlyNull = ZincReader.ReadValue<HaystackList>("[N]");
+            Assert.IsNotNull(onlyNull);
+            Assert.AreEqual(0, onlyNull.Count);
+        }
+
+        [TestMethod]
         public void TestDate()
         {
             VerifyZinc(new HaystackDate(2011, 6, 7), "2011-06-07");

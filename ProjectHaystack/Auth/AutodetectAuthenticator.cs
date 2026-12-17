@@ -35,7 +35,7 @@ namespace ProjectHaystack.Auth
                 "username=" + Convert.ToBase64String(Encoding.UTF8.GetBytes(_username)).Trim('='));
             using (var response = await client.SendAsync(message))
             {
-                string auth = null;
+                string auth;
                 try
                 {
                     auth = response.Headers.GetValues(_wwwAuthenticateHeader).First();

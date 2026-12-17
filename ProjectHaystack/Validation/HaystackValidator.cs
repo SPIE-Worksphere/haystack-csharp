@@ -33,9 +33,9 @@ namespace ProjectHaystack.Validation
         /// The first char must be an ASCII lower case letter.
         /// The rest must be ASCII letters, digits or underscore.
         /// </summary>
-        public static bool IsTagName(string tag)
+        public static bool IsTagName(string? tag)
         {
-            return !string.IsNullOrEmpty(tag) && IsCharMatch(_tagCharMatches, tag) && IsCharMatch(_tagStartCharMatches, tag[0]);
+            return tag != null && tag.Length > 0 && IsCharMatch(_tagCharMatches, tag) && IsCharMatch(_tagStartCharMatches, tag[0]);
         }
 
         /// <summary>
@@ -56,7 +56,7 @@ namespace ProjectHaystack.Validation
         /// <summary>
         /// Validate a unit name.
         /// </summary>
-        public static bool IsUnitName(string unit) => unit == null || (unit.Length > 0 && IsCharMatch(_unitCharMatches, unit, chr => chr > 128));
+        public static bool IsUnitName(string? unit) => unit == null || (unit.Length > 0 && IsCharMatch(_unitCharMatches, unit, chr => chr > 128));
 
         /// <summary>
         /// Validate a type name.
@@ -96,7 +96,7 @@ namespace ProjectHaystack.Validation
         /// <param name="value">Value to check.</param>
         /// <param name="forceValid">Validator that is fired first to skip other validation.</param>
         /// <returns>Whether all characters match.</returns>
-        private static bool IsCharMatch(bool[] charMatches, string value, Func<char, bool> forceValid = null)
+        private static bool IsCharMatch(bool[] charMatches, string value, Func<char, bool>? forceValid = null)
         {
             if (forceValid == null)
             {

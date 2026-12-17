@@ -1,8 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-	<TargetFrameworks>net8.0;net6.0;net5.0;netstandard2.1;netstandard2.0</TargetFrameworks>
-    <Version>2.0.0</Version>
+	<TargetFrameworks>net10.0;net8.0;netstandard2.1</TargetFrameworks>
     <Authors>SkyFoundry and Project Haystack Community</Authors>
     <Company>SkyFoundry</Company>
     <Product />
@@ -12,6 +11,8 @@
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <AssemblyName>ProjectHaystack.Client</AssemblyName>
     <IsPackable>true</IsPackable>
+	<Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>

@@ -11,7 +11,7 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => 0;
 
-        public override bool Equals(object other) => other != null && other is HaystackNotAvailable;
+        public override bool Equals(object? other) => other != null && other is HaystackNotAvailable;
 
         public override string ToString()
         {

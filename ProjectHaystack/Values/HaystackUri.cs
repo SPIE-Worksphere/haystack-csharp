@@ -18,6 +18,6 @@ namespace ProjectHaystack
         public override int GetHashCode() => Value.GetHashCode();
 
         // Equals is based on string value 
-        public override bool Equals(object other) => other != null && other is HaystackUri uri && uri.Value.Equals(Value);
+        public override bool Equals(object? other) => other != null && other is HaystackUri uri && uri.Value.Equals(Value);
     }
 }

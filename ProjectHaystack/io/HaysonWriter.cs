@@ -99,7 +99,7 @@ namespace ProjectHaystack.io
             _haysonWriter.WriteEndObject();
         }
 
-        public void WriteValue(HaystackValue value)
+        public void WriteValue(HaystackValue? value)
         {
             if (value == null)
             {
@@ -253,12 +253,7 @@ namespace ProjectHaystack.io
         }
         public void Dispose()
         {
-            if (_haysonWriter != null)
-            {
-                var writer = _haysonWriter;
-                _haysonWriter = null;
-                ((IDisposable)writer).Dispose();
-            }
+            ((IDisposable)_haysonWriter).Dispose();
         }
     }
 }

@@ -9,7 +9,7 @@ namespace ProjectHaystack
     /// </summary>
     public class HaystackXString : HaystackValue
     {
-        public HaystackXString(string value, string type = null)
+        public HaystackXString(string value, string type)
         {
             Value = value;
             Type = HaystackValidator.IsTypeName(type)
@@ -23,6 +23,6 @@ namespace ProjectHaystack
 
         public override int GetHashCode() => Type.GetHashCode() * 31 + Value.GetHashCode();
 
-        public override bool Equals(object other) => other != null && other is HaystackXString xstr && xstr.Value == Value && xstr.Type == Type;
+        public override bool Equals(object? other) => other != null && other is HaystackXString xstr && xstr.Value == Value && xstr.Type == Type;
     }
 }

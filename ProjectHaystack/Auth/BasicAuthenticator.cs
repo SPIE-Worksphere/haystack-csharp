@@ -41,7 +41,7 @@ namespace ProjectHaystack.Auth
                 // If multiple authentication mechanisms are supported, the server SHOULD specify them in order of most preferred to least preferred.
                 // So, we need to check all of them.
                 // Header example: SCRAM hash=SHA-256, handshakeToken=aabbcc, PLAINTEXT, BASIC
-                IEnumerable<string> auth = null;
+                IEnumerable<string> auth;
                 try
                 {
                     auth = response.Headers.GetValues(_wwwAuthenticateHeader);

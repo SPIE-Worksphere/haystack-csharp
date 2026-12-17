@@ -8,7 +8,7 @@ namespace ProjectHaystack
     /// </summary>
     public class HaystackNumber : HaystackValue
     {
-        public HaystackNumber(double value, string unit = null)
+        public HaystackNumber(double value, string? unit = null)
         {
             if (!HaystackValidator.IsUnitName(unit))
             {
@@ -20,7 +20,7 @@ namespace ProjectHaystack
         }
 
         public double Value { get; }
-        public string Unit { get; }
+        public string? Unit { get; }
 
         public static HaystackNumber ZERO = new HaystackNumber(0.0, null);
         public static HaystackNumber POS_INF = new HaystackNumber(double.PositiveInfinity, null);
@@ -36,11 +36,11 @@ namespace ProjectHaystack
             return hash;
         }
 
-        public override bool Equals(object other) => other != null && other is HaystackNumber number && number.Value.Equals(Value) && number.Unit == Unit;
+        public override bool Equals(object? other) => other != null && other is HaystackNumber number && number.Value.Equals(Value) && number.Unit == Unit;
 
-        public int CompareTo(object other)
+        public int CompareTo(object? other)
         {
-#if NETSTANDARD2_0 || NETSTANDARD2_1
+#if NETSTANDARD2_1
             if (other == null || !(other is HaystackNumber number))
             {
                 return 1;
